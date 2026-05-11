@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Создать сертификат</title>
+
 <style>
+
 body{
   margin:0;
   background:#f7f4ef;
   font-family:Georgia, 'Times New Roman', serif;
   color:#111;
 }
+
 .wrapper{
   min-height:100vh;
   display:flex;
@@ -18,6 +21,7 @@ body{
   align-items:center;
   padding:30px 16px;
 }
+
 .card{
   width:100%;
   max-width:620px;
@@ -26,12 +30,14 @@ body{
   border-radius:28px;
   box-shadow:0 25px 70px rgba(0,0,0,.08);
 }
+
 h1{
   text-align:center;
   font-style:italic;
   font-size:38px;
   margin:0 0 15px;
 }
+
 p{
   text-align:center;
   color:#666;
@@ -39,6 +45,7 @@ p{
   line-height:1.5;
   margin-bottom:30px;
 }
+
 label{
   display:block;
   margin:18px 0 8px;
@@ -47,6 +54,7 @@ label{
   font-size:13px;
   color:#777;
 }
+
 input, textarea{
   width:100%;
   padding:16px;
@@ -56,9 +64,11 @@ input, textarea{
   font-family:Georgia, 'Times New Roman', serif;
   box-sizing:border-box;
 }
+
 textarea{
   min-height:130px;
 }
+
 button{
   margin-top:25px;
   width:100%;
@@ -70,7 +80,13 @@ button{
   letter-spacing:.18em;
   text-transform:uppercase;
   cursor:pointer;
+  transition:.3s;
 }
+
+button:hover{
+  opacity:.85;
+}
+
 .note{
   margin-top:22px;
   font-size:14px;
@@ -78,16 +94,24 @@ button{
   line-height:1.5;
   text-align:center;
 }
+
 </style>
 </head>
 
 <body>
+
 <div class="wrapper">
+
   <div class="card">
+
     <h1>Создать сертификат</h1>
-    <p>Заполните данные, и письмо с готовой ссылкой на сертификат откроется автоматически ✨</p>
+
+    <p>
+      Заполните данные, и сертификат автоматически сохранится ✨
+    </p>
 
     <form id="certForm">
+
       <label>Кому</label>
       <input id="to" type="text" placeholder="Например: Софии" required>
 
@@ -97,34 +121,21 @@ button{
       <label>Пожелание</label>
       <textarea id="message" placeholder="Напишите пожелание" required></textarea>
 
-      <button type="submit">Создать сертификат</button>
+      <button type="submit">
+        Создать сертификат
+      </button>
+
     </form>
 
     <div class="note">
-      После нажатия откроется письмо фотографу с готовой ссылкой.
+      После создания данные автоматически попадут фотографу ✨
     </div>
+
   </div>
+
 </div>
 
-<script type= "module">
-document.getElementById("certForm").addEventListener("submit", function(e){
-  e.preventDefault();
-
-  const toRaw = document.getElementById("to").value.trim();
-  const fromRaw = document.getElementById("from").value.trim();
-  const messageRaw = document.getElementById("message").value.trim();
-
-  const number = Math.floor(10000 + Math.random() * 90000);
-  const certId = "MS-" + number;
-
-  const baseUrl = "https://sonichgift.github.io/sonic-certificate-form/certificate.html";
-
-  const certLink =
-    baseUrl +
-    "?to=" + encodeURIComponent(toRaw) +
-    "&from=" + encodeURIComponent(fromRaw) +
-    "&message=" + encodeURIComponent(messageRaw) +
-    "&id=" + encodeURIComponent(certId);
+<script type="module">
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
@@ -144,19 +155,29 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+
 const db = getFirestore(app);
 
-document.getElementById("certForm").addEventListener("submit", async function(e) {
+document.getElementById("certForm").addEventListener("submit", async function(e){
 
   e.preventDefault();
 
-  const to = document.getElementById("to").value;
-  const from = document.getElementById("from").value;
-  const message = document.getElementById("message").value;
+  const to = document.getElementById("to").value.trim();
+
+  const from = document.getElementById("from").value.trim();
+
+  const message = document.getElementById("message").value.trim();
 
   const number = Math.floor(10000 + Math.random() * 90000);
 
   const certId = "MS-" + number;
+
+  const certLink =
+    "https://sonichgift.github.io/sonic-certificate-form/certificate.html" +
+    "?to=" + encodeURIComponent(to) +
+    "&from=" + encodeURIComponent(from) +
+    "&message=" + encodeURIComponent(message) +
+    "&id=" + encodeURIComponent(certId);
 
   try {
 
@@ -166,15 +187,16 @@ document.getElementById("certForm").addEventListener("submit", async function(e)
       from: from,
       message: message,
       certId: certId,
+      certLink: certLink,
       createdAt: new Date()
 
     });
 
-    alert("Заявка успешно отправлена ✨");
+    alert("Сертификат успешно создан ✨");
 
-    document.getElementById("certForm").reset();
+    window.location.href = certLink;
 
-  } catch (error) {
+  } catch(error) {
 
     alert("Ошибка: " + error);
 
@@ -183,23 +205,6 @@ document.getElementById("certForm").addEventListener("submit", async function(e)
 });
 
 </script>
-  const email = "sofi.harko16@gmail.com";
-  const subject = "Новый подарочный сертификат " + certId;
 
-  const body =
-    "Новый подарочный сертификат%0D%0A%0D%0A" +
-    "Кому: " + encodeURIComponent(toRaw) + "%0D%0A" +
-    "От кого: " + encodeURIComponent(fromRaw) + "%0D%0A" +
-    "Пожелание: " + encodeURIComponent(messageRaw) + "%0D%0A" +
-    "Номер сертификата: " + encodeURIComponent(certId) + "%0D%0A%0D%0A" +
-    "Готовая ссылка:%0D%0A" +
-    encodeURIComponent(certLink);
-
-  window.location.href =
-    "mailto:" + email +
-    "?subject=" + encodeURIComponent(subject) +
-    "&body=" + body;
-});
-</script>
 </body>
 </html>
