@@ -106,7 +106,7 @@ button{
   </div>
 </div>
 
-<script>
+<script type= "module">
 document.getElementById("certForm").addEventListener("submit", function(e){
   e.preventDefault();
 
@@ -126,6 +126,63 @@ document.getElementById("certForm").addEventListener("submit", function(e){
     "&message=" + encodeURIComponent(messageRaw) +
     "&id=" + encodeURIComponent(certId);
 
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getFirestore,
+  addDoc,
+  collection
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAgPa5K4F2Q4KwD3YcjELTiQv81Vj0EtBY",
+  authDomain: "sonich-certificate.firebaseapp.com",
+  projectId: "sonich-certificate",
+  storageBucket: "sonich-certificate.firebasestorage.app",
+  messagingSenderId: "374264364780",
+  appId: "1:374264364780:web:7cc921db6017bc33662fc9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+document.getElementById("certForm").addEventListener("submit", async function(e) {
+
+  e.preventDefault();
+
+  const to = document.getElementById("to").value;
+  const from = document.getElementById("from").value;
+  const message = document.getElementById("message").value;
+
+  const number = Math.floor(10000 + Math.random() * 90000);
+
+  const certId = "MS-" + number;
+
+  try {
+
+    await addDoc(collection(db, "certificates"), {
+
+      to: to,
+      from: from,
+      message: message,
+      certId: certId,
+      createdAt: new Date()
+
+    });
+
+    alert("Заявка успешно отправлена ✨");
+
+    document.getElementById("certForm").reset();
+
+  } catch (error) {
+
+    alert("Ошибка: " + error);
+
+  }
+
+});
+
+</script>
   const email = "sofi.harko16@gmail.com";
   const subject = "Новый подарочный сертификат " + certId;
 
